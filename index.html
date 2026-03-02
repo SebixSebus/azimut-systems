@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Azimut Systems — Przewidywalny Outbound dla Agencji B2B</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --dark-background: #05060f;
+      --body-normal: rgba(200,212,234,.78);
+      --body-loud: #c7d3ea;
+      --body-muted: #c7d3eaa3;
+      --gradient-background-6: linear-gradient(0deg,rgba(216,236,248,.06),rgba(152,192,239,.06));
+      --gradient-loud-100: linear-gradient(0deg,#d8ecf8,#98c0ef);
+      --blue-6: rgba(186,214,247,.06);
+      --blue-12: rgba(186,215,247,.12);
+      --blue-90: rgba(186,214,247,.9);
+      --blue-24: rgba(186,214,247,.24);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--dark-background);
+      color: #fff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    .gradient-text {
+      background: var(--gradient-loud-100);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--gradient-loud-100);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card {
+      background: var(--blue-6);
+      border: 1px solid var(--blue-12);
+      border-radius: 12px;
+    }
+
+    /* ── Glowing border effect ── */
+    .glow-card {
+      position: relative;
+    }
+    .glow-card::after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      border-radius: inherit;
+      inset: -2px;
+      border: 2px solid transparent;
+      background:
+        radial-gradient(circle, #dd7bbb 10%, transparent 20%),
+        radial-gradient(circle at 40% 40%, #d79f1e 5%, transparent 15%),
+        radial-gradient(circle at 60% 60%, #5a922c 10%, transparent 20%),
+        radial-gradient(circle at 40% 60%, #4c7894 10%, transparent 20%),
+        repeating-conic-gradient(
+          from 236.84deg at 50% 50%,
+          #dd7bbb 0%,
+          #d79f1e calc(25% / 5),
+          #5a922c calc(50% / 5),
+          #4c7894 calc(75% / 5),
+          #dd7bbb calc(100% / 5)
+        );
+      background-attachment: fixed;
+      opacity: var(--active, 0);
+      transition: opacity 300ms;
+      -webkit-mask-clip: padding-box, border-box;
+      mask-clip: padding-box, border-box;
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+      -webkit-mask-image:
+        linear-gradient(#0000, #0000),
+        conic-gradient(
+          from calc((var(--start, 0) - 40) * 1deg),
+          transparent 0deg,
+          white,
+          transparent 80deg
+        );
+      mask-image:
+        linear-gradient(#0000, #0000),
+        conic-gradient(
+          from calc((var(--start, 0) - 40) * 1deg),
+          transparent 0deg,
+          white,
+          transparent 80deg
+        );
+    }
+
+    .btn-primary {
+      background: var(--gradient-loud-100);
+      color: #05060f;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 11px 26px;
+      font-size: 14px;
+      transition: opacity 0.2s;
+      display: inline-block;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--blue-24);
+      color: var(--body-loud);
+      font-weight: 500;
+      border-radius: 8px;
+      padding: 11px 26px;
+      font-size: 14px;
+      transition: background 0.2s;
+      display: inline-block;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .btn-secondary:hover { background: var(--blue-12); }
+
+    .nav-border { border-bottom: 1px solid var(--blue-12); }
+    .divider { height: 1px; background: var(--blue-12); }
+
+    .dot-grid {
+      background-image: radial-gradient(rgba(186,214,247,0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(ellipse at center, rgba(152,192,239,0.10) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .layer-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--blue-12);
+      color: var(--body-loud);
+      margin-bottom: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .check-mark {
+      color: #98c0ef;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .roi-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--blue-12);
+    }
+
+    .roi-highlight {
+      background: var(--blue-6);
+      border: 1px solid var(--blue-24);
+      border-radius: 8px;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .effect-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .effect-replaces {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.15);
+      color: rgba(252,165,165,0.85);
+    }
+    .effect-improves {
+      background: rgba(152,192,239,0.08);
+      border: 1px solid rgba(152,192,239,0.2);
+      color: #98c0ef;
+    }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--blue-12);
+      border: 1px solid var(--blue-24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--body-loud);
+      flex-shrink: 0;
+    }
+
+    .step-connector {
+      height: 1px;
+      background: linear-gradient(90deg, var(--blue-24), transparent);
+      flex: 1;
+      margin: 0 8px;
+      align-self: center;
+      margin-top: -40px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav-border fixed top-0 left-0 right-0 z-50" style="background: rgba(5,6,15,0.88); backdrop-filter: blur(16px);">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px;">
+      <span style="font-weight: 600; font-size: 15px; color: var(--body-loud); letter-spacing: -0.01em;">Azimut Systems</span>
+      <a href="book.html" class="btn-primary" style="padding: 8px 18px; font-size: 13px;">Umów Rozmowę</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       HERO — wzmocniony: konkret, dla kogo, wiarygodność
+  ════════════════════════════════════════════════ -->
+  <section class="dot-grid" style="position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 100px;">
+    <div class="hero-glow"></div>
+    <div style="position: relative; z-index: 1; max-width: 820px; margin: 0 auto;">
+
+      <!-- Credibility badge -->
+      <div style="display: inline-flex; align-items: center; gap: 8px; background: var(--blue-6); border: 1px solid var(--blue-12); border-radius: 20px; padding: 5px 14px; margin-bottom: 28px;">
+        <span style="width: 6px; height: 6px; border-radius: 50%; background: #98c0ef; display: inline-block;"></span>
+        <span style="font-size: 12px; color: var(--body-muted);">Dla agencji sprzedających usługi od 12 000 do 60 000 zł miesięcznie</span>
+      </div>
+
+      <h1 style="font-size: clamp(36px, 5.5vw, 62px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 20px;">
+        <span class="gradient-text">Przewidywalne 10–20</span><br>
+        kwalifikowanych rozmów<br>
+        sprzedażowych miesięcznie.
+      </h1>
+
+      <p style="font-size: 17px; font-weight: 500; color: var(--body-loud); margin-bottom: 12px;">
+        Dla agencji B2B, które chcą wyjść poza polecenia i zbudować przewidywalny pipeline sprzedaży.
+      </p>
+      <p style="font-size: 15px; line-height: 1.75; color: var(--body-normal); max-width: 520px; margin: 0 auto 36px;">
+        To rozwiązanie dla firm, które rozumieją, że sprzedaż powinna być zaprojektowanym systemem — nie efektem improwizacji, relacji i okazjonalnych leadów.
+      </p>
+
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="book.html" class="btn-primary">Umów Rozmowę Strategiczną</a>
+        <a href="#system" class="btn-secondary">Zobacz System →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PROBLEM — konkretne scenariusze, nie ogólniki
+  ════════════════════════════════════════════════ -->
+  <section style="padding: 96px 24px;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <p class="section-label" style="display: block; text-align: center; margin-bottom: 14px;">Problem</p>
+      <h2 style="font-size: clamp(28px, 4vw, 42px); font-weight: 700; text-align: center; letter-spacing: -0.025em; margin-bottom: 12px; line-height: 1.15;">
+        Twój pipeline nie rośnie.<br><span class="gradient-text">Oto dlaczego.</span>
+      </h2>
+      <p style="text-align: center; color: var(--body-normal); margin-bottom: 56px; max-width: 440px; margin-left: auto; margin-right: auto; line-height: 1.65; font-size: 15px;">
+        To nie są ogólne problemy. To konkretne sytuacje, które widzimy w każdej agencji.
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;">
+
+        <!-- Row 1: 3 equal cards -->
+        <div class="card glow-card" style="padding: 28px; grid-column: span 2;">
+          <div style="font-size: 22px; margin-bottom: 12px;">⏳</div>
+          <h3 style="font-weight: 600; font-size: 15px; color: var(--body-loud); margin-bottom: 8px;">Rekomendacje przestały wystarczać</h3>
+          <p style="font-size: 13px; line-height: 1.7; color: var(--body-muted);">Polegasz na poleceniach od obecnych klientów. W dobrym miesiącu masz zapytania. W złym — cisza. Nie masz żadnej kontroli nad tym, kiedy pojawi się następny klient.</p>
+        </div>
+
+        <div class="card glow-card" style="padding: 28px; grid-column: span 2;">
+          <div style="font-size: 22px; margin-bottom: 12px;">💸</div>
+          <h3 style="font-weight: 600; font-size: 15px; color: var(--body-loud); margin-bottom: 8px;">Płacisz za SDR-a, który nie dowozi</h3>
+          <p style="font-size: 13px; line-height: 1.7; color: var(--body-muted);">15–20 tys. zł miesięcznie plus czas na rekrutację i wdrożenie. Po 3 miesiącach pipeline wciąż jest pusty, a Ty zaczynasz zastanawiać się, czy to w ogóle ma sens.</p>
+        </div>
+
+        <div class="card glow-card" style="padding: 28px; grid-column: span 2;">
+          <div style="font-size: 22px; margin-bottom: 12px;">📉</div>
+          <h3 style="font-weight: 600; font-size: 15px; color: var(--body-loud); margin-bottom: 8px;">Cold outreach dał zero wyników</h3>
+          <p style="font-size: 13px; line-height: 1.7; color: var(--body-muted);">Kupiłeś bazę leadów, wysłałeś generyczne maile. Wylądowały w spamie. Dostałeś 2 odpowiedzi „nie jesteśmy zainteresowani". Straciłeś czas i przekonanie, że outreach w ogóle działa.</p>
+        </div>
+
+        <!-- Row 2: 2 medium cards -->
+        <div class="card glow-card" style="padding: 28px; grid-column: span 3;">
+          <div style="font-size: 22px; margin-bottom: 12px;">🔍</div>
+          <h3 style="font-weight: 600; font-size: 15px; color: var(--body-loud); margin-bottom: 8px;">Founder wciąż jest głównym — i jedynym — handlowcem</h3>
+          <p style="font-size: 13px; line-height: 1.7; color: var(--body-muted);">Sam piszesz na LinkedIn, improwizujesz follow-upy, tracisz wątki. Pipeline opiera się na Twoim czasie i nastroju zamiast na powtarzalnym systemie. To nie brak kompetencji — to brak infrastruktury, która działa bez Ciebie.</p>
+        </div>
+
+        <div class="card glow-card" style="padding: 28px; grid-column: span 3;">
+          <div style="font-size: 22px; margin-bottom: 12px;">📊</div>
+          <h3 style="font-weight: 600; font-size: 15px; color: var(--body-loud); margin-bottom: 8px;">Lista leadów leży w Excelu</h3>
+          <p style="font-size: 13px; line-height: 1.7; color: var(--body-muted);">Masz plik z kontaktami, który ktoś kiedyś zebrał. Nikt z niego nie korzysta. Nikt nie wie, czy jest aktualny. Potencjalne rozmowy sprzedażowe zamrożone w arkuszu, do którego nikt nie zagląda.</p>
+        </div>
+
+      </div>
+      <div style="text-align: center; margin-top: 48px;">
+        <a href="book.html" class="btn-primary">Napraw Mój Pipeline →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" style="max-width: 1100px; margin: 0 auto;"></div>
+
+  <!-- ═══════════════════════════════════════════
+       SYSTEM — język efektów: co zastępuje, co poprawia
+  ════════════════════════════════════════════════ -->
+  <section id="system" style="padding: 96px 24px;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <p class="section-label" style="display: block; text-align: center; margin-bottom: 14px;">System</p>
+      <h2 style="font-size: clamp(28px, 4vw, 42px); font-weight: 700; text-align: center; letter-spacing: -0.025em; margin-bottom: 12px; line-height: 1.15;">
+        Czteropoziomowa maszyna outboundowa,<br><span class="gradient-text">zbudowana dla Twojej agencji.</span>
+      </h2>
+      <p style="text-align: center; color: var(--body-normal); margin-bottom: 56px; max-width: 480px; margin-left: auto; margin-right: auto; line-height: 1.65; font-size: 15px;">
+        Nie prowadzimy kampanii. Instalujemy system. Każdy poziom zastępuje konkretny problem i poprawia mierzalny wynik.
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;">
+
+        <!-- Layer 1 -->
+        <div class="card glow-card" style="padding: 32px;">
+          <span class="layer-badge">Layer 01</span>
+          <h3 style="font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 10px;">Analiza Leadów</h3>
+          <p style="font-size: 13px; line-height: 1.75; color: var(--body-normal); margin-bottom: 20px;">
+            Definiujemy Twój dokładny ICP i budujemy zweryfikowane listy leadów wzbogacone o sygnały zakupowe. Każdy kontakt jest oceniany pod kątem dopasowania zanim napiszemy choćby jedno słowo.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="effect-tag effect-replaces">↖ Zastępuje przypadkowe listy i kupowane bazy danych</span>
+            <span class="effect-tag effect-improves">↑ Zwiększa precyzję targetowania i stopę odpowiedzi</span>
+          </div>
+        </div>
+
+        <!-- Layer 2 -->
+        <div class="card glow-card" style="padding: 32px;">
+          <span class="layer-badge">Layer 02</span>
+          <h3 style="font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 10px;">Personalizacja AI</h3>
+          <p style="font-size: 13px; line-height: 1.75; color: var(--body-normal); margin-bottom: 20px;">
+            Każda wiadomość jest pisana przez AI wytrenowane na Twoim pozycjonowaniu. Odnosimy się do rzeczywistego kontekstu firmy — nie tylko imienia — co osiąga 3–5× wyższy wskaźnik odpowiedzi.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="effect-tag effect-replaces">↖ Zastępuje generyczne szablony wiadomości</span>
+            <span class="effect-tag effect-improves">↑ Zwiększa wskaźnik odpowiedzi i jakość leadów</span>
+          </div>
+        </div>
+
+        <!-- Layer 3 -->
+        <div class="card glow-card" style="padding: 32px;">
+          <span class="layer-badge">Layer 03</span>
+          <h3 style="font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 10px;">Wielokanałowy Outreach</h3>
+          <p style="font-size: 13px; line-height: 1.75; color: var(--body-normal); margin-bottom: 20px;">
+            Sekwencje email + LinkedIn działające jednocześnie, zsynchronizowane z sygnałami zakupowymi. Pełna infrastruktura dostarczalności — wiadomości trafiają do skrzynki, nie do spamu.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="effect-tag effect-replaces">↖ Zastępuje ręczną wysyłkę i chaotyczne follow-upy</span>
+            <span class="effect-tag effect-improves">↑ Zwiększa liczbę touchpointów bez dodatkowego czasu foundera</span>
+          </div>
+        </div>
+
+        <!-- Layer 4 -->
+        <div class="card glow-card" style="padding: 32px;">
+          <span class="layer-badge">Layer 04</span>
+          <h3 style="font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 10px;">Pętla Zwrotna CRM</h3>
+          <p style="font-size: 13px; line-height: 1.75; color: var(--body-normal); margin-bottom: 20px;">
+            Każda odpowiedź, rezerwacja i wynik zasila system z powrotem. Optymalizujemy komunikaty, targetowanie i timing w sposób ciągły — system uczy się z każdym tygodniem.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="effect-tag effect-replaces">↖ Zastępuje zgadywanie i raportowanie w Excelu</span>
+            <span class="effect-tag effect-improves">↑ Zamienia outbound w mierzalny, skalowalny system</span>
+          </div>
+        </div>
+
+      </div>
+      <div style="text-align: center; margin-top: 48px;">
+        <a href="book.html" class="btn-primary">Sprawdź czy się kwalifikujesz →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" style="max-width: 1100px; margin: 0 auto;"></div>
+
+  <!-- ═══════════════════════════════════════════
+       JAK ZACZYNAMY — 3 kroki (nowa sekcja)
+  ════════════════════════════════════════════════ -->
+  <section style="padding: 96px 24px;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <p class="section-label" style="display: block; text-align: center; margin-bottom: 14px;">Proces</p>
+      <h2 style="font-size: clamp(28px, 4vw, 42px); font-weight: 700; text-align: center; letter-spacing: -0.025em; margin-bottom: 12px; line-height: 1.15;">
+        Jak zaczynamy<br><span class="gradient-text">współpracę.</span>
+      </h2>
+      <p style="text-align: center; color: var(--body-normal); margin-bottom: 56px; max-width: 420px; margin-left: auto; margin-right: auto; line-height: 1.65; font-size: 15px;">
+        Trzy etapy. Jasna struktura. Żadnych niespodzianek.
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 900px; margin: 0 auto;">
+
+        <!-- Step 1 -->
+        <div class="card" style="padding: 32px; display: flex; flex-direction: column;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+            <div class="step-number">1</div>
+            <div style="height: 1px; flex: 1; background: var(--blue-12);"></div>
+          </div>
+          <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 10px;">Analiza i mapowanie ICP</h3>
+          <p style="font-size: 13px; line-height: 1.7; color: var(--body-muted);">Wspólnie definiujemy Twojego idealnego klienta — branżę, wielkość firmy, stanowisko decydenta, sygnały zakupowe. Budujemy fundament, który decyduje o skuteczności całego systemu.</p>
+          <p style="font-size: 11px; font-weight: 600; color: #98c0ef; margin-top: auto; padding-top: 16px; letter-spacing: 0.04em;">TYDZIEŃ 1</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="card" style="padding: 32px; display: flex; flex-direction: column;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+            <div class="step-number">2</div>
+            <div style="height: 1px; flex: 1; background: var(--blue-12);"></div>
+          </div>
+          <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 10px;">Budowa i wdrożenie systemu</h3>
+          <p style="font-size: 13px; line-height: 1.7; color: var(--body-muted);">Konfigurujemy infrastrukturę email, rozgrzewamy domeny, budujemy sekwencje i uruchamiamy outreach. System startuje z pełną infrastrukturą dostarczalności i spersonalizowanymi wiadomościami.</p>
+          <p style="font-size: 11px; font-weight: 600; color: #98c0ef; margin-top: auto; padding-top: 16px; letter-spacing: 0.04em;">TYGODNIE 2–3</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="card" style="padding: 32px; display: flex; flex-direction: column;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+            <div class="step-number">3</div>
+            <div style="height: 1px; flex: 1; background: transparent;"></div>
+          </div>
+          <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 10px;">Optymalizacja na realnych danych</h3>
+          <p style="font-size: 13px; line-height: 1.7; color: var(--body-muted);">Co tydzień analizujemy wyniki — wskaźniki odpowiedzi, konwersje, jakość leadów. Optymalizujemy komunikaty, targetowanie i timing. System staje się skuteczniejszy z każdym tygodniem.</p>
+          <p style="font-size: 11px; font-weight: 600; color: #98c0ef; margin-top: auto; padding-top: 16px; letter-spacing: 0.04em;">TYDZIEŃ 4 → CIĄGŁY</p>
+        </div>
+
+      </div>
+      <div style="text-align: center; margin-top: 48px;">
+        <a href="book.html" class="btn-primary">Zacznij Teraz →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" style="max-width: 1100px; margin: 0 auto;"></div>
+
+  <!-- ═══════════════════════════════════════════
+       AUTORYTET — twarz i pozycjonowanie (nowa sekcja)
+  ════════════════════════════════════════════════ -->
+  <section style="padding: 96px 24px;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <p class="section-label" style="display: block; text-align: center; margin-bottom: 14px;">Kim Jestem</p>
+      <h2 style="font-size: clamp(28px, 4vw, 42px); font-weight: 700; text-align: center; letter-spacing: -0.025em; margin-bottom: 56px; line-height: 1.15;">
+        Inżynier przychodu.<br><span class="gradient-text">Nie „automation guy".</span>
+      </h2>
+
+      <div class="card" style="padding: 48px; max-width: 780px; margin: 0 auto; border-color: var(--blue-24);">
+        <div style="display: flex; align-items: flex-start; gap: 36px; flex-wrap: wrap;">
+
+          <!-- Avatar -->
+          <div style="flex-shrink: 0; text-align: center;">
+            <img
+              src="sebastian.jpg"
+              alt="Sebastian Jaltuszyk"
+              style="width: 100px; height: 100px; border-radius: 50%; border: 2px solid var(--blue-24); object-fit: cover; object-position: top; display: block; margin: 0 auto 12px;"
+            />
+            <p style="font-size: 13px; font-weight: 600; color: var(--body-loud); white-space: nowrap;">Sebastian Jaltuszyk</p>
+            <p style="font-size: 11px; color: var(--body-muted); margin-top: 2px;">Azimut Systems</p>
+          </div>
+
+          <!-- Bio -->
+          <div style="flex: 1; min-width: 260px;">
+            <p style="font-size: 15px; line-height: 1.85; color: var(--body-normal); margin-bottom: 28px;">
+              Projektuję systemy outbound jako infrastrukturę przychodu dla agencji B2B. Nie tworzę kampanii „na próbę" ani jednorazowych akcji. Buduję mierzalny, powtarzalny mechanizm generowania pipeline'u, który można skalować i optymalizować w oparciu o dane.
+            </p>
+
+            <!-- Positioning statement -->
+            <div style="background: var(--blue-6); border-left: 3px solid #98c0ef; border-radius: 0 8px 8px 0; padding: 16px 20px;">
+              <p style="font-size: 14px; line-height: 1.7; color: var(--body-loud); font-style: italic;">
+                „Moim celem jest jedno: żebyś co miesiąc wiedział, skąd przyjdzie następny klient — bez chaosu, bez przypadku, bez drogich SDR-ów."
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 48px;">
+        <a href="book.html" class="btn-primary">Umów Rozmowę →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" style="max-width: 1100px; margin: 0 auto;"></div>
+
+  <!-- ═══════════════════════════════════════════
+       ROI
+  ════════════════════════════════════════════════ -->
+  <section style="padding: 96px 24px;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <p class="section-label" style="display: block; text-align: center; margin-bottom: 14px;">Matematyka</p>
+      <h2 style="font-size: clamp(28px, 4vw, 42px); font-weight: 700; text-align: center; letter-spacing: -0.025em; margin-bottom: 12px; line-height: 1.15;">
+        Ile naprawdę wart jest<br><span class="gradient-text">jeden nowy klient.</span>
+      </h2>
+      <p style="text-align: center; color: var(--body-normal); margin-bottom: 56px; max-width: 440px; margin-left: auto; margin-right: auto; line-height: 1.65; font-size: 15px;">
+        Konserwatywne szacunki. Prawdziwe liczby. Jedno proste równanie.
+      </p>
+      <div class="card" style="padding: 48px; max-width: 640px; margin: 0 auto;">
+
+        <div class="roi-row">
+          <div>
+            <p style="font-weight: 600; font-size: 15px; color: var(--body-loud);">Kwalifikowane rozmowy / miesiąc</p>
+            <p style="font-size: 12px; color: var(--body-muted); margin-top: 3px;">Konserwatywny wynik systemu</p>
+          </div>
+          <p class="gradient-text" style="font-size: 28px; font-weight: 700;">15</p>
+        </div>
+
+        <div class="roi-row">
+          <div>
+            <p style="font-weight: 600; font-size: 15px; color: var(--body-loud);">Współczynnik konwersji</p>
+            <p style="font-size: 12px; color: var(--body-muted); margin-top: 3px;">Standardowy dla agencji B2B</p>
+          </div>
+          <p class="gradient-text" style="font-size: 28px; font-weight: 700;">20%</p>
+        </div>
+
+        <div class="roi-row">
+          <div>
+            <p style="font-weight: 600; font-size: 15px; color: var(--body-loud);">Nowi klienci / miesiąc</p>
+            <p style="font-size: 12px; color: var(--body-muted); margin-top: 3px;">15 rozmów × 20% = 3 klientów</p>
+          </div>
+          <p class="gradient-text" style="font-size: 28px; font-weight: 700;">3</p>
+        </div>
+
+        <div class="roi-row" style="border-bottom: 1px solid var(--blue-12);">
+          <div>
+            <p style="font-weight: 600; font-size: 15px; color: var(--body-loud);">Średnia wartość kontraktu</p>
+            <p style="font-size: 12px; color: var(--body-muted); margin-top: 3px;">Typowy retainer agencji B2B</p>
+          </div>
+          <p class="gradient-text" style="font-size: 28px; font-weight: 700;">20 000 zł</p>
+        </div>
+
+        <div class="roi-highlight">
+          <div>
+            <p style="font-weight: 700; font-size: 18px; color: #fff;">Nowy MRR</p>
+            <p style="font-size: 12px; color: var(--body-muted); margin-top: 3px;">3 klientów × 20 000 zł</p>
+          </div>
+          <p class="gradient-text" style="font-size: 38px; font-weight: 700;">60 000 zł</p>
+        </div>
+
+      </div>
+      <div style="text-align: center; margin-top: 48px;">
+        <a href="book.html" class="btn-primary">Oblicz Swój ROI →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" style="max-width: 1100px; margin: 0 auto;"></div>
+
+  <!-- ═══════════════════════════════════════════
+       PILOT / REDUKCJA RYZYKA
+  ════════════════════════════════════════════════ -->
+  <section style="padding: 96px 24px;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <p class="section-label" style="display: block; text-align: center; margin-bottom: 14px;">Bez Ryzyka</p>
+      <h2 style="font-size: clamp(28px, 4vw, 42px); font-weight: 700; text-align: center; letter-spacing: -0.025em; margin-bottom: 12px; line-height: 1.15;">
+        Weryfikujemy skuteczność<br><span class="gradient-text">zanim rozszerzamy.</span>
+      </h2>
+      <p style="text-align: center; color: var(--body-normal); margin-bottom: 56px; max-width: 440px; margin-left: auto; margin-right: auto; line-height: 1.65; font-size: 15px;">
+        Nie zaczynamy od wielomiesięcznej umowy. Zaczynamy od udowodnienia, że system działa.
+      </p>
+
+      <div class="card" style="padding: 48px; max-width: 780px; margin: 0 auto; border-color: var(--blue-24);">
+        <div style="display: flex; align-items: flex-start; gap: 40px; flex-wrap: wrap;">
+
+          <!-- Big number -->
+          <div style="flex-shrink: 0; text-align: center;">
+            <div style="background: var(--blue-12); border: 1px solid var(--blue-24); border-radius: 12px; padding: 22px 28px;">
+              <p class="gradient-text" style="font-size: 52px; font-weight: 700; line-height: 1;">30</p>
+              <p style="font-size: 11px; color: var(--body-muted); margin-top: 5px; letter-spacing: 0.07em; font-weight: 700; text-transform: uppercase;">DNI</p>
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div style="flex: 1; min-width: 260px;">
+            <p style="font-size: 16px; font-weight: 600; color: var(--body-loud); margin-bottom: 14px;">Zaczynamy od 30-dniowej fazy pilotażowej.</p>
+            <p style="font-size: 14px; line-height: 1.8; color: var(--body-normal); margin-bottom: 18px;">
+              Wspólnie definiujemy KPI, uruchamiamy system i mierzymy wyniki w czasie rzeczywistym.
+            </p>
+            <!-- KPI tags -->
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
+              <span style="background: var(--blue-12); border: 1px solid var(--blue-24); border-radius: 6px; padding: 5px 12px; font-size: 12px; color: var(--body-loud); font-weight: 600;">Liczba odpowiedzi</span>
+              <span style="background: var(--blue-12); border: 1px solid var(--blue-24); border-radius: 6px; padding: 5px 12px; font-size: 12px; color: var(--body-loud); font-weight: 600;">Liczba rozmów</span>
+              <span style="background: var(--blue-12); border: 1px solid var(--blue-24); border-radius: 6px; padding: 5px 12px; font-size: 12px; color: var(--body-loud); font-weight: 600;">Jakość leadów</span>
+            </div>
+            <p style="font-size: 14px; line-height: 1.8; color: var(--body-normal);">
+              Dopiero po weryfikacji skuteczności przechodzimy do pełnego wdrożenia i skalowania.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 48px;">
+        <a href="book.html" class="btn-primary">Zacznij od Pilota →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FINAL CTA
+  ════════════════════════════════════════════════ -->
+  <section style="padding: 96px 24px; text-align: center; background: var(--gradient-background-6);">
+    <div style="max-width: 600px; margin: 0 auto;">
+      <p class="section-label" style="display: block; margin-bottom: 18px;">Gotowy?</p>
+      <h2 style="font-size: clamp(32px, 5vw, 52px); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 18px; line-height: 1.1;">
+        Zbudujmy Twój<br><span class="gradient-text">system outboundowy.</span>
+      </h2>
+      <p style="font-size: 16px; line-height: 1.75; color: var(--body-normal); margin-bottom: 36px; max-width: 440px; margin-left: auto; margin-right: auto;">
+        Umów 30-minutową rozmowę strategiczną. Przeanalizujemy Twój obecny pipeline, zidentyfikujemy ICP i pokażemy dokładnie jak system zadziała dla Twojej agencji.
+      </p>
+      <a href="book.html" class="btn-primary" style="padding: 14px 34px; font-size: 15px;">Umów Rozmowę Strategiczną →</a>
+      <p style="font-size: 12px; color: var(--body-muted); margin-top: 14px;">Bez sprzedawania. Bez presji. Tylko konkretny plan.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="border-top: 1px solid var(--blue-12); padding: 28px 24px;">
+    <div style="max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+      <span style="font-weight: 600; font-size: 14px; color: var(--body-loud);">Azimut Systems</span>
+      <p style="font-size: 12px; color: var(--body-muted);">© 2025 Azimut Systems. Wszelkie prawa zastrzeżone.</p>
+      <a href="book.html" style="font-size: 12px; color: var(--body-normal); text-decoration: none;">Umów Rozmowę →</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var PROXIMITY = 80;
+      var LERP_ANGLE = 0.18;   /* fraction of remaining angle closed per frame */
+      var LERP_ACTIVE = 0.14;  /* fraction of remaining opacity closed per frame */
+
+      var lastX = 0, lastY = 0;
+      var states = new WeakMap(); /* card -> { angle, targetAngle, active, targetActive } */
+
+      function getState(card) {
+        if (!states.has(card)) {
+          states.set(card, { angle: 0, targetAngle: 0, active: 0, targetActive: 0 });
+        }
+        return states.get(card);
+      }
+
+      /* Continuous lerp loop — runs every frame regardless of mouse activity */
+      function tick() {
+        requestAnimationFrame(tick);
+        var cards = document.querySelectorAll('.glow-card');
+        cards.forEach(function (card) {
+          var s = getState(card);
+
+          /* Lerp opacity */
+          s.active += (s.targetActive - s.active) * LERP_ACTIVE;
+          card.style.setProperty('--active', String(s.active));
+
+          /* Lerp angle (shortest arc, handles 0/360 wrap) */
+          var diff = ((s.targetAngle - s.angle + 180) % 360) - 180;
+          s.angle += diff * LERP_ANGLE;
+          card.style.setProperty('--start', String(s.angle));
+        });
+      }
+
+      /* Mouse/scroll handler — only updates targets, never touches CSS directly */
+      function handleMove(x, y) {
+        lastX = x;
+        lastY = y;
+        var cards = document.querySelectorAll('.glow-card');
+        cards.forEach(function (card) {
+          var rect = card.getBoundingClientRect();
+          var cx = rect.left + rect.width * 0.5;
+          var cy = rect.top + rect.height * 0.5;
+          var s = getState(card);
+
+          var isActive =
+            x > rect.left - PROXIMITY &&
+            x < rect.right + PROXIMITY &&
+            y > rect.top - PROXIMITY &&
+            y < rect.bottom + PROXIMITY;
+
+          s.targetActive = isActive ? 1 : 0;
+
+          if (isActive) {
+            s.targetAngle = (180 * Math.atan2(y - cy, x - cx)) / Math.PI + 90;
+          }
+        });
+      }
+
+      tick();
+
+      document.addEventListener('pointermove', function (e) {
+        handleMove(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('scroll', function () {
+        handleMove(lastX, lastY);
+      }, { passive: true });
+    })();
+  </script>
+
+</body>
+</html>
